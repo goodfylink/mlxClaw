@@ -1,0 +1,4 @@
+{"messages": [{"role": "user", "content": "什么是 LoRA？"}, {"role": "assistant", "content": "LoRA 是一种低成本微调大模型的方法。它冻结基础模型参数，只训练少量新增的 adapter 参数，从而降低显存和训练成本。"}]}
+{"messages": [{"role": "user", "content": "什么是 SFT？"}, {"role": "assistant", "content": "SFT 是监督微调，也就是用问题和标准答案训练模型，让模型学会按照指定格式和风格回答。"}]}
+{"messages": [{"role": "user", "content": "SFT 和 GRPO 有什么区别？"}, {"role": "assistant", "content": "SFT 是让模型模仿标准答案，GRPO 是让模型生成多个回答后用奖励函数评分，再强化高分回答。"}]}
+{"messages": [{"role": "user", "content": "LoRA adapter 是什么？"}, {"role": "assistant", "content": "LoRA adapter 是 LoRA 微调后保存的小型参数文件。它不能单独运行，必须和基础模型一起加载，形成微调后的模型效果。"}]}

@@ -1,0 +1,10 @@
+{"messages":[{"role":"user","content":"LoRA 微调为什么适合个人电脑？"}]}
+{"messages":[{"role":"user","content":"怎么判断 LoRA adapter 真的生效了？"}]}
+{"messages":[{"role":"user","content":"SFT 和 GRPO 应该先学哪个？"}]}
+{"messages":[{"role":"user","content":"为什么小数据集训练太久会过拟合？"}]}
+{"messages":[{"role":"user","content":"本地微调时为什么要保存多个 adapter 版本？"}]}
+{"messages":[{"role":"user","content":"为什么不建议直接用 7B 模型开始训练？"}]}
+{"messages":[{"role":"user","content":"MLX-LM 和 Hugging Face 在 Mac 上怎么分工？"}]}
+{"messages":[{"role":"user","content":"训练 LoRA 时 learning-rate 太大会发生什么？"}]}
+{"messages":[{"role":"user","content":"valid.jsonl 有什么作用？"}]}
+{"messages":[{"role":"user","content":"为什么要用 --mask-prompt？"}]}

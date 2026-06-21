@@ -1,0 +1,258 @@
+{
+  // MLX 基座模型配置。训练、推理、评估、ref_logprobs 默认都使用这个模型。
+  "model": {
+    // Hugging Face 或本地 MLX 模型路径。
+    "name": "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+  },
+
+  // Judge/PRM 配置。用于 next_state 打分、隐藏候选打分、评估 adapter。
+  "judge": {
+    // OpenAI-compatible API base URL。
+    "base_url": "https://api.quwenai.cn/v1",
+
+    // Judge API key。也可以用环境变量 JUDGE_API_KEY 覆盖；建议真实密钥放环境变量或私有配置。
+    "api_key": "sk-k114YyLbRSLnShGkNYpxYCrhiDkL37MHiKj3MMVYKEIb9t67",
+
+    // Judge 模型名。也可以用环境变量 JUDGE_MODEL 覆盖。
+    "model": "gpt-4.1-mini",
+
+    // 每次 PRM/direct judge 投票次数。建议使用奇数，例如 3。
+    "votes": 3,
+
+    // Judge 采样温度。多票评分时可略高于 0，降低单次误判影响。
+    "temperature": 0.2,
+
+    // 单次 judge HTTP 请求超时时间，单位秒。
+    "request_timeout_seconds": 60,
+
+    // false 时交互中只打印简短 judge 摘要；true 时打印完整 votes。
+    "debug_logs": false,
+
+    // 低于该置信度的样本会保留日志，但训练 loss_mask=0。
+    "min_confidence": 0.5
+  },
+
+  // 本地对话配置。chat 和 auto-chat 会读取这些默认值。
+  "chat": {
+    // 默认 conversation_id。trajectory 数据库按 conversation_id 区分会话。
+    "conversation_id": "local_cli_conversation",
+
+    // 默认对话模式。对话中可用 /mode 查看，用 /mode detailed 切换。
+    "default_mode": "default",
+
+    // 生成下一轮回答时带入最近多少轮 user/assistant 历史，用于理解“那/它/上面”等指代。
+    "context_turns": 4,
+
+    // 对话生成最大 token 数。
+    "max_new_tokens": 200,
+
+    // 对话采样温度。训练记录的 logprob 仍使用原始 policy 分布。
+    "temperature": 0.3,
+
+    // 对话 system prompt。这里显式要求准确、具体、不要重复。
+    "system_prompt": "你是一个严谨的 AI 微调老师。回答要准确、具体、分点清楚；不要重复同一句话或同一短语；不知道时直接说明不确定。",
+
+    // 重复停止检测的 token n-gram 长度。0 表示关闭。
+    "repeat_ngram_size": 8,
+
+    // 同一个 n-gram 在 completion 中出现多少次后提前停止生成。
+    "max_repeated_ngram_count": 3,
+
+    // 至少生成多少 completion token 后才开始检测重复，避免短回答误停。
+    "min_tokens_before_repeat_check": 32,
+
+    // 可在对话中切换的模式。每个模式都可以覆盖 system_prompt、temperature、max_new_tokens。
+    "modes": {
+      // 默认严谨回答模式，未配置覆盖项时继承 chat 顶层配置。
+      "default": {
+        "description": "默认严谨回答模式。"
+      },
+
+      // 详细解释模式，适合“详细解释、给出优缺点、举例说明”。
+      "detailed": {
+        "description": "更详细解释，适合概念、原理、优缺点。",
+        "max_new_tokens": 320,
+        "temperature": 0.25,
+        "system_prompt": "你是一个严谨的 AI 微调老师。回答要准确、具体、分点清楚；先给结论，再解释原理、步骤、优缺点和例子；不要重复同一句话或同一短语；不知道时直接说明不确定。"
+      },
+
+      // 简洁模式，适合快速问答。
+      "concise": {
+        "description": "简洁回答，适合快速问答。",
+        "max_new_tokens": 120,
+        "temperature": 0.2,
+        "system_prompt": "你是一个严谨的 AI 微调老师。用简洁中文回答；优先给直接结论和必要要点；不要重复。"
+      },
+
+      // 纠错改进模式，适合用户指出“错了、重复、没回答到点”后切换。
+      "repair": {
+        "description": "纠错改进模式，适合用户指出回答错误或重复后使用。",
+        "max_new_tokens": 260,
+        "temperature": 0.2,
+        "system_prompt": "你是一个严谨的 AI 微调老师。用户指出问题时，先承认并修正；重新给出准确答案，避免重复、空泛和循环表达；必要时说明上一版哪里错了。"
+      }
+    }
+  },
+
+  // 后台训练窗口配置。scheduler 和 auto-chat 的自动训练判断都使用这组配置。
+  "scheduler": {
+    // 用于判断训练 batch 是否已满的样本文件。
+    "sample_file": "data_rl/grpo_samples_with_ref.jsonl",
+
+    // 至少多少条 GRPO 样本才允许触发训练。
+    "min_samples": 16,
+
+    // 睡眠训练窗口开始时间，HH:MM，支持跨天窗口。
+    "sleep_start": "23:00",
+
+    // 睡眠训练窗口结束时间，HH:MM。
+    "sleep_end": "07:00",
+
+    // 用户空闲超过多少分钟后允许后台训练。想“60 分钟未使用后训练”就改成 60。
+    "idle_threshold_minutes": 30,
+
+    // 可选会议检测命令。命令输出 1/true/yes/on/meeting 且退出码为 0 时视为正在会议中。
+    "calendar_command": null,
+
+    // 可选会议检测环境变量名。变量值为 1/true/yes/on 时视为正在会议中。
+    "calendar_env_var": "AGENT_IN_MEETING",
+
+    // watch/auto-chat 后台轮询间隔，单位秒。
+    "poll_seconds": 300
+  },
+
+  // 联网检索增强回答。由本地模型自主判断是否需要搜索；
+  // 搜索片段只注入 prompt，不直接训练进 LoRA。
+  "retrieval": {
+    "enabled": true,
+    "decision_mode": "model",
+    "decision_model": "local",
+    "default_when_uncertain": false,
+    "decision_max_tokens": 96,
+    "decision_temperature": 0.0,
+    "max_results": 5,
+    "max_snippet_chars": 1200,
+    "max_context_chars": 4000,
+    "timeout_seconds": 10,
+    "search_provider": "duckduckgo",
+    "force_search_prefix": "/search ",
+    "disable_search_prefix": "/no-search "
+  },
+
+  // 本地 Agent Memory。搜索前先查 memory；memory 不足时再联网搜索；
+  // 搜索结果会缓存为 retrieved_knowledge，供后续同类问题优先复用。
+  "memory": {
+    "enabled": true,
+    "db_path": "agent_memory/data/memory.db",
+    "project_id": "mlx_lora_demo",
+    "memory_first_enabled": true,
+    "memory_first_forced_search": false,
+    "memory_top_k": 5,
+    "memory_min_score": 6.0,
+    "memory_min_confidence": 0.6,
+    "memory_min_keyword_coverage": 0.35,
+    "memory_first_types": [
+      "retrieved_knowledge",
+      "project_state",
+      "procedural_memory",
+      "semantic_fact"
+    ],
+    "cache_search_results": true,
+    "search_cache_ttl_days": 30,
+    "search_cache_confidence": 0.72,
+    "search_cache_importance": 0.55,
+    "search_cache_max_results": 5
+  },
+
+  // Skill 文件系统注入。启动时扫描 skills.dir/*/SKILL.md；
+  // 每个 main turn 检索相关 skill 并注入 system prompt。
+  "skills": {
+    "enabled": true,
+    "dir": "skills",
+    "skill_top_k": 3,
+    "selection_mode": "model",
+    "selection_max_new_tokens": 96,
+    "selection_temperature": 0.0,
+    "evolve_enabled": true,
+    "evolve_min_failure_reward": 0,
+    "max_new_skills": 3,
+    "categories": ["general", "coding", "research", "security", "data", "common_mistakes"],
+    "clear_queue_on_evolve": true,
+    "queue_files": [
+      "data_rl/conversation_samples.jsonl",
+      "data_rl/grpo_groups.jsonl",
+      "data_rl/grpo_samples.jsonl",
+      "data_rl/grpo_samples_with_ref.jsonl"
+    ],
+    "filter_stale_generations": true
+  },
+
+  // GRPO LoRA 训练默认参数。pipeline、scheduler、train 会读取这些默认值。
+  "training": {
+    // 最新线上候选 adapter 保存目录。训练完成后最新 adapter 写到这里。
+    "adapter_path": "adapters/openclaw_lora",
+
+    // 历史 checkpoint 保存目录，例如 step_0005、step_0010。
+    "checkpoint_dir": "adapters/openclaw_lora_checkpoints",
+
+    // 默认训练迭代步数。
+    "iters": 10,
+
+    // 默认训练 batch size。
+    "batch_size": 1,
+
+    // Adam 学习率。
+    "learning_rate": 0.000001,
+
+    // 每多少步打印一次训练指标。
+    "report_every": 1,
+
+    // 每多少步保存一次 checkpoint；0 表示不保存中间 checkpoint。
+    "save_every": 10,
+
+    // 是否默认 shuffle 训练样本。
+    "shuffle": false,
+
+    // 训练前的数据质量护栏。不满足时拒绝训练，避免坏 batch 放大坏 adapter。
+    "quality_guard": {
+      "enabled": true,
+      "min_effective_samples": 2,
+      "min_positive_samples": 1,
+      "min_negative_samples": 1,
+      "min_active_tokens": 1
+    }
+  },
+
+  // 手动 switch 的评估保护。pipeline --eval --switch 已默认有保护；
+  // 如需让 `cli.py switch` 也强制检查，可把 require_eval 改成 true。
+  "adapter_switch": {
+    "require_eval": false,
+    "summary_file": "data_rl/eval_adapter_summary.json"
+  },
+
+  // 个人微信 GUI 自动化。通过 macOS Accessibility + AppleScript 操控微信客户端。
+  "messaging": {
+    "wechat_gui": {
+      "enabled": true,
+      "require_confirmation": true
+    }
+  },
+
+  // auto-chat 专用配置：一个命令同时对话、收集数据、自动训练、热更新当前推理 adapter。
+  "auto_training": {
+    // 是否启用 auto-chat 的后台自动训练。
+    "enabled": true,
+
+    // 自动训练后是否先评估，且只有候选 adapter 排名第一才切换。
+    "eval_before_switch": true,
+
+    // 是否跳过评估保护强制切换。生产使用建议保持 false。
+    "force_switch": false,
+
+    // 后台训练成功后，当前对话进程热加载新 adapter 的超时时间，单位秒。
+    "hot_reload_timeout_seconds": 120,
+
+    // 两次自动训练之间的最短间隔，单位秒，避免对同一批样本反复训练。
+    "cooldown_seconds": 3600
+  }
+}

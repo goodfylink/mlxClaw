@@ -1,0 +1,10 @@
+{"messages": [{"role": "user", "content": "为什么 MacBook Air M4 16GB 适合先用 1.5B 模型？"}, {"role": "assistant", "content": "因为 1.5B 模型体积较小，配合 4bit 量化和 LoRA 微调，内存占用较低，适合在 MacBook Air M4 16GB 上跑通训练流程。"}]}
+{"messages": [{"role": "user", "content": "MLX-LM 是什么？"}, {"role": "assistant", "content": "MLX-LM 是基于 Apple MLX 框架的大语言模型工具，支持在 Apple Silicon 上进行模型推理、LoRA 微调和量化模型使用。"}]}
+{"messages": [{"role": "user", "content": "为什么 RL 微调需要 KL 惩罚？"}, {"role": "assistant", "content": "因为奖励函数可能不完美，模型可能钻奖励漏洞。KL 惩罚可以约束模型保持接近原模型，降低训练崩坏的风险。"}]}
+{"messages": [{"role": "user", "content": "LoRA 和 QLoRA 的区别是什么？"}, {"role": "assistant", "content": "LoRA 主要是冻结基础模型并训练 adapter。QLoRA 在此基础上进一步量化基础模型，让训练更省显存，适合更大模型的低成本微调。"}]}
+{"messages": [{"role": "user", "content": "Base Model 和 LoRA adapter 的关系是什么？"}, {"role": "assistant", "content": "Base Model 是原始基础模型，LoRA adapter 是微调得到的增量参数。推理时需要把基础模型和 adapter 一起加载。"}]}
+{"messages": [{"role": "user", "content": "本地 RL 流程中 PRM 的作用是什么？"}, {"role": "assistant", "content": "PRM 的作用是给模型回答打奖励分数。这个分数会影响后续训练，让模型更倾向于生成高质量回答。"}]}
+{"messages": [{"role": "user", "content": "1.5B 模型本地微调需要多少数据？"}, {"role": "assistant", "content": "跑通流程可以用 20 到 50 条数据，想看到初步效果建议 100 到 300 条，高质量效果通常需要 500 条以上。"}]}
+{"messages": [{"role": "user", "content": "为什么本地微调推荐先做 SFT + LoRA？"}, {"role": "assistant", "content": "因为 SFT + LoRA 实现简单、显存占用低、训练速度快，适合个人电脑先跑通完整微调流程。"}]}
+{"messages": [{"role": "user", "content": "valid.jsonl 有什么用？"}, {"role": "assistant", "content": "valid.jsonl 是验证集，用来观察模型在未参与训练的数据上的损失。如果训练损失下降但验证损失变差，可能说明模型过拟合。"}]}
+{"messages": [{"role": "user", "content": "PRM 是什么？"}, {"role": "assistant", "content": "PRM 可以理解为过程奖励模型，用来评估模型推理过程或回答质量。在简单实验中，也可以先用 Judge Prompt 给回答打分。"}]}

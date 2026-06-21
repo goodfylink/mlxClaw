@@ -1,0 +1,24 @@
+{
+    "adapter_path": "/Users/ycyin/code/other/mlx_lora_demo/adapters/openclaw_lora",
+    "base_adapter_path": null,
+    "batch_size": 1,
+    "beta": 0.04,
+    "checkpoint_dir": "/Users/ycyin/code/other/mlx_lora_demo/adapters/openclaw_lora_checkpoints",
+    "clip_epsilon": 0.2,
+    "data": "/Users/ycyin/code/other/mlx_lora_demo/data_rl/grpo_samples_with_ref.jsonl",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "iters": 1,
+    "learning_rate": 1e-06,
+    "lora_parameters": {
+        "rank": 8,
+        "dropout": 0.0,
+        "scale": 20.0
+    },
+    "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "num_layers": 4,
+    "optimizer": "adam",
+    "rl_algorithm": "grpo",
+    "save_every": 10,
+    "seed": 0
+}

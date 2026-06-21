@@ -1,0 +1,1 @@
+{"messages": [{"role": "user", "content": "为什么本地微调建议先用 LoRA？"}, {"role": "assistant", "content": "因为 LoRA 只训练少量 adapter 参数，显存占用低，训练速度快，更适合个人电脑本地实验。"}]}
